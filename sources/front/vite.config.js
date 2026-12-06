@@ -10,6 +10,12 @@ export default defineConfig({
     vue(),
     vueDevTools(),
   ],
+  server: {
+    // En développement, /ws est redirigé vers le back Go
+    proxy: {
+      '/ws': { target: 'ws://localhost:8080', ws: true },
+    },
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url))

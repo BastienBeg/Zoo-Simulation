@@ -1,0 +1,13 @@
+# Seul le front est exposé. Il redirige le WebSocket vers le back (voir sources/front/nginx.conf).
+# Pour changer le port : FRONT_PORT=3000 docker compose up --build
+services:
+  back:
+    build: ./sources/go
+    restart: unless-stopped
+
+  front:
+    build: ./sources/front
+    ports:
+      - "${FRONT_PORT:-5173}:80"
+    depends_on:
+      - back

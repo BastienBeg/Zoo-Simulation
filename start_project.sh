@@ -1,24 +1,29 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# Lance le back (Go) et le front (Vite) en local, sans Docker.
+set -e
+cd "$(dirname "$0")"
 
-# Commande pour lancer le front-end
-FRONT_CMD="npm run dev"
-FRONT_DIR="sources/front"
+fail() {
+  echo "$1"
+  echo "Alternative sans rien installer d'autre que Docker : docker compose up --build"
+  exit 1
+}
 
-# Commande pour lancer la simulation
-GO_CMD="go run main.go"
-GO_DIR="sources/go/cmd"
+command -v go >/dev/null || fail "Go est introuvable (version 1.23 ou plus)."
+command -v node >/dev/null || fail "Node.js est introuvable (version 22 conseillée)."
+command -v npm >/dev/null || fail "npm est introuvable."
 
-# Ouvrir le front-end dans un terminal séparé
-gnome-terminal -- bash -c "cd '$FRONT_DIR' && $FRONT_CMD; exec bash"
+# Sous WSL, le npm de Windows est visible dans le PATH mais ne sait pas travailler dans le système de fichiers Linux
+case "$(command -v npm)" in
+  /mnt/*) fail "Le npm détecté est celui de Windows ($(command -v npm)). Installez Node.js côté Linux (par exemple avec nvm : https://github.com/nvm-sh/nvm).";;
+esac
 
-# Ouvrir la simulation dans un autre terminal
-gnome-terminal -- bash -c "cd '$GO_DIR' && $GO_CMD; exec bash"
+[ -d sources/front/node_modules ] || (cd sources/front && npm install)
 
-# Attendre quelques secondes pour que le serveur démarre
-sleep 5
+# Arrête le back quand on quitte le script
+(cd sources/go && go run ./cmd) &
+BACK_PID=$!
+trap 'kill $BACK_PID 2>/dev/null' EXIT
 
-# Récupérer l'URL générée par npm
-URL=$(grep -oP 'http://\S+' <($FRONT_CMD | grep "Local:"))
-
-# Ouvrir l'URL dans le navigateur par défaut
-xdg-open "$URL"
+echo "Interface sur http://localhost:5173 (Ctrl+C pour tout arrêter)"
+cd sources/front && npm run dev

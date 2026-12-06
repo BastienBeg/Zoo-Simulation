@@ -1,21 +1,17 @@
 @echo off
+cd /d "%~dp0"
 
-:: Commande pour lancer le front-end
-set FRONT_CMD=npm run dev
-set FRONT_DIR=sources\front
+where go >nul 2>nul || (echo Go est introuvable ^(version 1.23 ou plus^). & exit /b 1)
+where npm >nul 2>nul || (echo Node.js et npm sont introuvables ^(version 22 conseillee^). & exit /b 1)
 
-:: Commande pour lancer la simulation
-set GO_CMD=go run main.go
-set GO_DIR=sources\go\cmd
+if not exist sources\front\node_modules (
+  pushd sources\front
+  call npm install
+  popd
+)
 
-:: Lancer le front-end dans un terminal distinct
-start cmd /k "cd /d %FRONT_DIR% && %FRONT_CMD%"
+start "Back" cmd /k "cd /d sources\go && go run .\cmd"
+start "Front" cmd /k "cd /d sources\front && npm run dev"
 
-:: Lancer la simulation dans un autre terminal distinct
-start cmd /k "cd /d %GO_DIR% && %GO_CMD%"
-
-:: Attendre quelques secondes
 timeout /t 5 > nul
-
-:: Ouvrir l'URL dans le navigateur par défaut (assumer que c'est http://localhost:5173 par défaut pour Vite.js)
 start http://localhost:5173

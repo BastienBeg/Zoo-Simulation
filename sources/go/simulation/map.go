@@ -71,12 +71,12 @@ func (m *Map) InitializeMapFromView(numberOfCage, mapWidth, mapHeight, exitWidth
 func (m *Map) GenerateRandomCagesFromView(numberOfCage, cageHeight, cageWidth int) {
 	for i := 0; i < numberOfCage; i++ {
 		cageWidthReal := 4
-		if cageWidth-4 != 0 {
+		if cageWidth > 4 {
 			cageWidthReal += rand.Intn(cageWidth - 3)
 		}
 
 		cageHeightReal := 4
-		if cageHeight-4 != 0 {
+		if cageHeight > 4 {
 			cageHeightReal += rand.Intn(cageHeight - 3)
 		}
 

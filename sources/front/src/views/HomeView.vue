@@ -20,6 +20,13 @@ import garde from '@/assets/images/garde.png'
 import captured from '@/assets/images/captured.png'
 import Girafe from '@/assets/images/giraffe.png'
 
+// Adresse du back. Par défaut on passe par le même hôte et le même port que la page (proxy /ws),
+// ce qui évite tout conflit de port. Modifiable via VITE_WS_URL.
+const WS_URL =
+  import.meta.env.VITE_WS_URL ||
+  `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}/ws`
+const connected = ref(false)
+
 const ws = ref(null)
 const animals = ref([])
 const visitors = ref([])
@@ -29,9 +36,10 @@ const typeMapping = ref({}) // Mapping des types
 const endSimu = ref(false)
 
 const connectWebSocket = () => {
-  ws.value = new WebSocket('ws://localhost:8080/ws')
+  ws.value = new WebSocket(WS_URL)
 
   ws.value.onopen = () => {
+    connected.value = true
     console.log('WebSocket connected')
   }
 
@@ -80,7 +88,9 @@ const connectWebSocket = () => {
   }
 
   ws.value.onclose = () => {
-    console.log('WebSocket disconnected')
+    connected.value = false
+    console.log('WebSocket disconnected, nouvelle tentative dans 2 s')
+    setTimeout(connectWebSocket, 2000)
   }
 }
 
@@ -505,7 +515,7 @@ onMounted(() => {
           <label for="cage-height">Hauteur max des cages :</label>
           <input id="cage-height" type="number" v-model="mapSettingsTemp.cageHeight" min="4" max="15" @input="onMapSettingsChange" />
           <div>
-          <small>(Min : 1, Max : 15 )</small>
+          <small>(Min : 4, Max : 15 )</small>
           </div>
           </div>
 
@@ -513,7 +523,7 @@ onMounted(() => {
           <label for="cage-width">Largeur max des cages :</label>
           <input id="cage-width" type="number" v-model="mapSettingsTemp.cageWidth" min="4" max ="15" @input="onMapSettingsChange" />
           <div>
-          <small>(Min : 1, Max : 15 )</small>
+          <small>(Min : 4, Max : 15 )</small>
           </div>
           </div>
 
@@ -543,7 +553,10 @@ onMounted(() => {
 
 
                   <!-- Bouton de lancement de simulation -->
-        <button class="nav-button" @click="start_simulation">Lancer la simulation</button>
+        <p v-if="!connected" class="connection-error">
+            Connexion au serveur impossible ({{ WS_URL }}). Vérifiez que le back est lancé, nouvelle tentative en cours.
+          </p>
+          <button class="nav-button" :disabled="!connected" @click="start_simulation">Lancer la simulation</button>
       </div>
 
         </div>
@@ -685,6 +698,17 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.connection-error {
+  color: #b00020;
+  font-size: 12px;
+  margin: 8px 0;
+}
+
+.nav-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .row {
   display: flex;
 }

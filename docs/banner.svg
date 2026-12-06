@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="Panique au zoo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b1b1b"/>
+      <stop offset="1" stop-color="#101010"/>
+    </linearGradient>
+    <linearGradient id="fire" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd24a"/>
+      <stop offset="1" stop-color="#ff6a1a"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-50%" width="140%" height="200%">
+      <feGaussianBlur stdDeviation="7" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="wall" width="24" height="12" patternUnits="userSpaceOnUse">
+      <rect width="24" height="12" fill="#5d6f94"/>
+      <path d="M0 .5H24M0 6.5H24M12 0V6M0 6V12M24 6V12" stroke="#3c4a6b" stroke-width="1" fill="none"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="300" fill="url(#bg)"/>
+  <rect y="0" width="1200" height="24" fill="url(#wall)" opacity=".85"/>
+  <rect y="276" width="1200" height="24" fill="url(#wall)" opacity=".85"/>
+  <text x="600" y="150" text-anchor="middle" font-family="Impact, 'Arial Black', sans-serif" font-size="96" letter-spacing="6" fill="url(#fire)" filter="url(#glow)">PANIQUE AU ZOO !</text>
+  <text x="600" y="206" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="26" fill="#e6c9b8">Simulation multiagent d'une rébellion d'animaux</text>
+  <text x="600" y="244" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" fill="#9a8f88">Go · WebSocket · Vue.js · Docker</text>
+</svg>
